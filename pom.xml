@@ -27,8 +27,8 @@
     </licenses>
 
     <scm>
-        <url>https://github.com/jonasg-grgt/kassert</url>
-        <connection>scm:git:https://github.com/jonasg-grgt/kassert</connection>
+        <url>https://github.com/jonas-grgt/kassert</url>
+        <connection>scm:git:https://github.com/jonas-grgt/kassert</connection>
         <tag>HEAD</tag>
     </scm>
 
