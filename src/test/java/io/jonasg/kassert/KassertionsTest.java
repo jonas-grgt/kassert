@@ -393,6 +393,55 @@ class KassertionsTest {
     }
 
     @Nested
+    class AssignedTo {
+
+        @Test
+        void singleTopic_assignsAllItsPartitions() {
+            String topic = newTopic();
+            produce(topic, "k", "v1");
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(topic)
+                    .fromBeginning()
+                    .within(3, TimeUnit.SECONDS)
+                    .anySatisfy(rec -> assertThat(rec.value()).isEqualTo("v1"));
+        }
+
+        @Test
+        void multipleTopics_receivesRecordsFromEachTopic() {
+            String first = newTopic();
+            String second = newTopic();
+            produce(first, "k", "va");
+            produce(second, "k", "vb");
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(first, second)
+                    .fromBeginning()
+                    .within(3, TimeUnit.SECONDS)
+                    .anySatisfy(rec -> assertThat(rec.value()).isEqualTo("va"));
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(first, second)
+                    .fromBeginning()
+                    .within(3, TimeUnit.SECONDS)
+                    .anySatisfy(rec -> assertThat(rec.value()).isEqualTo("vb"));
+        }
+
+        @Test
+        void rejectsNoTopics() {
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer()).assignedTo())
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("at least one topic");
+        }
+
+        @Test
+        void rejectsNullTopics() {
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer()).assignedTo((String[]) null))
+                    .isInstanceOf(NullPointerException.class);
+        }
+    }
+
+    @Nested
     class FromLast {
 
         @Test

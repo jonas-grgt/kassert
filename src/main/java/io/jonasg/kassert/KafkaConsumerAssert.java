@@ -62,8 +62,17 @@ public final class KafkaConsumerAssert<K, V> implements
     }
 
     @Override
-    public KafkaConsumerAssertWaitStep<K, V> assignedTo(String topic) {
-        return assignedTo(partitionsOf(topic));
+    public KafkaConsumerAssertWaitStep<K, V> assignedTo(String... topics) {
+        Objects.requireNonNull(topics, "topics must not be null");
+        if (topics.length == 0) {
+            throw new IllegalArgumentException("at least one topic must be given");
+        }
+        List<TopicPartition> partitions = new ArrayList<>();
+        for (String topic : topics) {
+            Objects.requireNonNull(topic, "topic must not be null");
+            partitions.addAll(partitionsOf(topic));
+        }
+        return assignedTo(partitions);
     }
 
     @Override
