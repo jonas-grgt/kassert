@@ -509,6 +509,125 @@ class KassertionsTest {
         }
     }
 
+    @Nested
+    class HasCount {
+
+        @Test
+        void passesWhenExactlyNRecordsMatch() {
+            String topic = newTopic();
+            produce(topic, "a1", "v1");
+            produce(topic, "a2", "v2");
+            produce(topic, "b1", "v3");
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(3, TimeUnit.SECONDS)
+                    .filter(rec -> rec.key().startsWith("a"))
+                    .hasCount(2);
+        }
+
+        @Test
+        void failsWhenFewerRecordsMatch() {
+            String topic = newTopic();
+            produce(topic, "k1", "v1");
+            produce(topic, "k2", "v2");
+
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(2, TimeUnit.SECONDS)
+                    .hasCount(3))
+                    .isInstanceOf(AssertionError.class)
+                    .hasMessageContaining("Expected exactly 3")
+                    .hasMessageContaining("observed 2");
+        }
+
+        @Test
+        void failsWhenMoreRecordsMatch() {
+            String topic = newTopic();
+            produce(topic, "k1", "v1");
+            produce(topic, "k2", "v2");
+
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(2, TimeUnit.SECONDS)
+                    .hasCount(1))
+                    .isInstanceOf(AssertionError.class)
+                    .hasMessageContaining("Expected exactly 1")
+                    .hasMessageContaining("observed 2");
+        }
+
+        @Test
+        void rejectsNegativeN() {
+            String topic = newTopic();
+
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .hasCount(-1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("n must be >= 0");
+        }
+    }
+
+    @Nested
+    class HasAtLeast {
+
+        @Test
+        void passesWhenEnoughRecordsAlreadyPresent() {
+            String topic = newTopic();
+            produce(topic, "k1", "v1");
+            produce(topic, "k2", "v2");
+            produce(topic, "k3", "v3");
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(3, TimeUnit.SECONDS)
+                    .hasAtLeast(2);
+        }
+
+        @Test
+        void passesWhenEnoughRecordsArriveLater() {
+            String topic = newTopic();
+            produce(topic, "k1", "v1");
+            produceAsync(topic, "k2", "v2", 1000);
+
+            Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(5, TimeUnit.SECONDS)
+                    .hasAtLeast(2);
+        }
+
+        @Test
+        void failsWhenTooFewRecordsArrive() {
+            String topic = newTopic();
+            produce(topic, "k1", "v1");
+
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .fromBeginning()
+                    .within(2, TimeUnit.SECONDS)
+                    .hasAtLeast(2))
+                    .isInstanceOf(AssertionError.class)
+                    .hasMessageContaining("Expected at least 2")
+                    .hasMessageContaining("observed 1");
+        }
+
+        @Test
+        void rejectsNegativeN() {
+            String topic = newTopic();
+
+            assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                    .assignedTo(topic, 0)
+                    .hasAtLeast(-1))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("n must be >= 0");
+        }
+    }
+
     private String newTopic(int partitions) {
         String name = "topic-" + TOPIC_SEQ.incrementAndGet();
         try {

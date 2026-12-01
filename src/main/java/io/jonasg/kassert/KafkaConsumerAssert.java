@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 /// (seek n records back per partition) and [#within] (deadline, default 5 seconds) are
 /// optional. The consumer is polled until the deadline is reached, accumulating every record
 /// received across all polls. The terminal assertions ([#anySatisfy], [#allSatisfy],
-/// [#noneSatisfy]) re-run against the [#filter]ed accumulated records on each poll and
+/// [#noneSatisfy], [#hasCount], [#hasAtLeast]) re-run against the [#filter]ed accumulated records on each poll and
 /// return as soon as the outcome is decided; on timeout the failure is reported with the
 /// observed records.
 public final class KafkaConsumerAssert<K, V> implements
@@ -192,6 +192,46 @@ public final class KafkaConsumerAssert<K, V> implements
                 }
             }
         } while (System.nanoTime() < deadline);
+    }
+
+    @Override
+    public void hasCount(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n must be >= 0 but was " + n);
+        }
+        List<ConsumerRecord<K, V>> all = new ArrayList<>();
+        long deadline = prepare();
+        do {
+            pollOnce(all, deadline);
+        } while (System.nanoTime() < deadline);
+
+        List<ConsumerRecord<K, V>> matching = filtered(all);
+        if (matching.size() != n) {
+            throw new AssertionError("Expected exactly " + n + " matching records within " + timeout
+                    + ", but observed " + matching.size() + ". Matching records observed: ["
+                    + describeAll(matching) + "]");
+        }
+    }
+
+    @Override
+    public void hasAtLeast(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n must be >= 0 but was " + n);
+        }
+        List<ConsumerRecord<K, V>> all = new ArrayList<>();
+        long deadline = prepare();
+        List<ConsumerRecord<K, V>> matching = List.of();
+        do {
+            pollOnce(all, deadline);
+            matching = filtered(all);
+            if (matching.size() >= n) {
+                return;
+            }
+        } while (System.nanoTime() < deadline);
+
+        throw new AssertionError("Expected at least " + n + " matching records within " + timeout
+                + ", but observed " + matching.size() + ". Matching records observed: ["
+                + describeAll(matching) + "]");
     }
 
     private long prepare() {

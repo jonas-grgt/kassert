@@ -30,4 +30,16 @@ public interface KafkaConsumerAssertFilterStep<K, V> {
     /// Fails as soon as a violating record is observed; passes once the deadline is
     /// reached.
     void noneSatisfy(Consumer<ConsumerRecord<K, V>> assertion);
+
+    /// Asserts that exactly {@code n} records match the [filter].
+    /// Polls until the deadline is reached, then compares the number of matching records
+    /// with {@code n}; fails otherwise.
+    /// Throws [IllegalArgumentException] if {@code n} is negative.
+    void hasCount(int n);
+
+    /// Asserts that at least {@code n} records match the [filter].
+    /// Passes as soon as {@code n} matching records are observed; fails once the deadline
+    /// is reached with fewer.
+    /// Throws [IllegalArgumentException] if {@code n} is negative.
+    void hasAtLeast(int n);
 }
