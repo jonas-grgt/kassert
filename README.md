@@ -11,7 +11,7 @@ Kassertions.consume(consumer)
     .assignedTo("orders")                             // assign a topic
     .fromBeginning()                                  // optional: seek to the beginning
     .within(5, TimeUnit.SECONDS)                      // optional: deadline (default 5s)
-    .filter(rec -> rec.key().equals("k1"))            // optional, chainable (logical AND)
+    .filter(rec -> "k1".equals(rec.key()))            // optional, chainable (logical AND)
     .anySatisfy(rec -> assertThat(rec.value()).isEqualTo("v1"));
 ```
 
