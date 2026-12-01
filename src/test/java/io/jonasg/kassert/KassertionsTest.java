@@ -372,6 +372,23 @@ class KassertionsTest {
                 .hasMessageContaining("none did");
     }
 
+    @Test
+    void within_rejectsNonPositiveTimeout() {
+        String topic = newTopic();
+
+        assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                .assignedTo(topic, 0)
+                .within(0, TimeUnit.SECONDS))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("timeout must be > 0");
+
+        assertThatThrownBy(() -> Kassertions.consume(newConsumer())
+                .assignedTo(topic, 0)
+                .within(-1, TimeUnit.SECONDS))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("timeout must be > 0");
+    }
+
     @Nested
     class FromLast {
 
