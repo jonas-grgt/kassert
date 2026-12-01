@@ -22,7 +22,7 @@ jobs:
         id: bump
         run: "./mvnw -ntp versions:set -DnewVersion=${{ github.event.inputs.tag }} -DprocessAllModules && ./mvnw -ntp versions:commit -DprocessAllModules"
       - name: Commit bumped version
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "Prepare release version ${{ github.event.inputs.tag }}"
   publish:
