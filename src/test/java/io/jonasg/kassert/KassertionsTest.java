@@ -8,8 +8,9 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Container;
@@ -47,22 +48,24 @@ class KassertionsTest {
 
     List<KafkaConsumer<String, String>> consumers = new ArrayList<>();
 
-    Admin brokerAdmin;
+    static Admin brokerAdmin;
 
-    KafkaProducer<Object, Object> producer;
+    static KafkaProducer<Object, Object> producer;
 
-    @BeforeEach
-    void setup() {
-        if (this.producer == null) {
-            this.producer = new KafkaProducer<>(Map.of(
-                    BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
-                    KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
-                    VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class));
-        }
-        if (this.brokerAdmin == null) {
-            this.brokerAdmin = AdminClient
-                    .create(Map.of(BOOTSTRAP_SERVERS_CONFIG, KassertionsTest.kafka.getBootstrapServers()));
-        }
+    @BeforeAll
+    static void setupClients() {
+        producer = new KafkaProducer<>(Map.of(
+                BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
+                KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,
+                VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class));
+        brokerAdmin = AdminClient
+                .create(Map.of(BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers()));
+    }
+
+    @AfterAll
+    static void closeClients() {
+        producer.close();
+        brokerAdmin.close();
     }
 
     @AfterEach
