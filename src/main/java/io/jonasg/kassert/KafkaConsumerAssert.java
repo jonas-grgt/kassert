@@ -101,6 +101,9 @@ public final class KafkaConsumerAssert<K, V> implements
 
     @Override
     public KafkaConsumerAssertFilterStep<K, V> within(long timeout, TimeUnit timeUnit) {
+        if (timeout <= 0) {
+            throw new IllegalArgumentException("timeout must be > 0 but was " + timeout + " " + timeUnit);
+        }
         this.timeout = Duration.ofNanos(timeUnit.toNanos(timeout));
         return this;
     }
