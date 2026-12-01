@@ -38,7 +38,7 @@ return as soon as the outcome is decided; on timeout the failure reports the obs
 
 | Method                                                       | Description                                           |
 |--------------------------------------------------------------|-------------------------------------------------------|
-| `assignedTo(String topic)`                                   | Assigns all partitions of the given topic.            |
+| `assignedTo(String... topics)`                               | Assigns all partitions of each given topic.           |
 | `assignedTo(String topic, int partition)`                    | Assigns a single partition of the given topic.        |
 | `assignedTo(Collection<TopicPartition> partitions)`          | Assigns the given partitions.                         |
 | `usingCurrentAssignment()`                                   | Uses the consumer's existing assignment.              |

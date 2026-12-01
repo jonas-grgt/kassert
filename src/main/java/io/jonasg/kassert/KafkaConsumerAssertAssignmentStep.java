@@ -7,8 +7,8 @@ import java.util.Collection;
 /// Selects which partitions the consumer is assigned to before polling.
 public interface KafkaConsumerAssertAssignmentStep<K, V> {
 
-    /// Assigns all partitions of the given topic to the consumer.
-    KafkaConsumerAssertWaitStep<K, V> assignedTo(String topic);
+    /// Assigns all partitions of each given topic to the consumer.
+    KafkaConsumerAssertWaitStep<K, V> assignedTo(String... topics);
 
     /// Assigns a single partition of the given topic to the consumer.
     KafkaConsumerAssertWaitStep<K, V> assignedTo(String topic, int partition);
